@@ -16,7 +16,7 @@ class A: NSObject, NSApplicationDelegate, WKNavigationDelegate { var w: NSWindow
   typealias F = @convention(c) (AnyObject, Selector, CGFloat) -> Void; typealias B = @convention(c) (AnyObject, Selector, Bool) -> Void
   let a = NSSelectorFromString("_setOverrideDeviceScaleFactor:"); if v.responds(to: a) { unsafeBitCast(v.method(for: a), to: F.self)(v, a, 3) } else { print("no scale override") }
   let b = NSSelectorFromString("_setWindowOcclusionDetectionEnabled:"); if v.responds(to: b) { unsafeBitCast(v.method(for: b), to: B.self)(v, b, false) }
-  let u = URL(fileURLWithPath: CommandLine.arguments[1]); v.loadFileURL(u, allowingReadAccessTo: u.deletingLastPathComponent()) }
+  let u = URL(fileURLWithPath: CommandLine.arguments[1]); if CommandLine.arguments[1].hasPrefix("http") { v.load(URLRequest(url: URL(string: CommandLine.arguments[1])!)) } else { v.loadFileURL(u, allowingReadAccessTo: u.deletingLastPathComponent()) } }
  func webView(_ v: WKWebView, didFinish n: WKNavigation!) { run(0) }
  func webViewWebContentProcessDidTerminate(_ v: WKWebView) { print("PAGE PROCESS DIED"); exit(1) }
  func run(_ k: Int) { if k == steps.count { v.evaluateJavaScript("JSON.stringify([devicePixelRatio,errs])") { r, _ in print("dpr, errors", r ?? "?", "peak", self.peak); exit(0) }; return }
