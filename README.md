@@ -32,6 +32,7 @@ PC 키: `R` 재장전, `E` 레이저, `Esc` 설정.
 - `bgm.mp3`: 배경 음악. 구글 Lyria로 만든 곡에서 48마디(95 BPM, 121초)를 잘라 끊김 없이 반복한다. `src/loop.py`가 자른다
 - `sfx.mp3`: 효과음 32개를 한 파일에 담았다. `src/sfx.py`가 만든다
 - `tests/`: Playwright 검사. `python tests/test_game.py`, `test_talk.py`, `test_mouse.py`, `test_music.py`, `test_reload.py`, `test_voice.py`, `test_stage.py`
+- 메모리를 아끼는 방법: 향단이 그림은 그 화면에 필요한 동작만 올리고 게임 중에는 내린다(판이 끝날 무렵 미리 올린다). 음악은 12초씩, 목소리는 한 대사씩 푼다. 그림의 긴 글자는 시작할 때 파일로 바꾸고 버린다.
 - `tests/mem.swift`: 아이폰과 같은 WebKit에서 장면별 메모리와 프레임을 잰다 (macOS). `swiftc -O tests/mem.swift -o /tmp/mem && /tmp/mem index.html`. 최대 700MB를 넘기지 않는다. `will-change`를 다시 넣으면 아이폰에서 페이지가 닫힌다.
 
 `main`에 올리면 GitHub Pages에 바로 공개된다. 올리기 전에 승인을 받는다.
