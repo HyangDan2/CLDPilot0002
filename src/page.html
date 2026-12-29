@@ -213,8 +213,10 @@ function finish(w){live=false;won=w;const time=run.time+m.time,n=run.stage;best=
 // ---- scenes with the engine's Hyangdan: 'table' behind the bar table (main, talk), 'fall' and 'greet' on the floor (results)
 let girl=null,where='',step1=0;const PLACE={x:-500,y:-73,s:1.22};
 function view(){if(where==='table'){const s=Math.max(H/1448,W/1086*(wide?0:1)),k=s*PLACE.s,top=H-169*s*(wide?.85:1),ty=top-1279*s;$('rt').style.cssText=wide?`top:${top}px;left:0;width:${W}px`:`top:${top}px;left:${W/2-543*s}px;width:${1086*s}px`;return[-(W/2-543*s)/k-PLACE.x/PLACE.s,-ty/k-PLACE.y/PLACE.s,W/k,H/k]}
-  const s=H*(where==='fall'?wide?.86:.66:wide?.80:.57)/2310,y=H*(wide?.97:.845);return[835-W*(wide?.7:.5)/s,2400-y/s,W/s,H/s]}
-function scene(k){if(!girl)return;const t=k==='talk'||k==='main',w=where=t?'table':k,on=()=>{$('g').classList.add('scene');$('room').classList.toggle('table',t);$('g').classList.toggle('floor',!t)};if(t)on();foes.forEach(f=>f.e?.remove());foes=[];shots=[];bits=[];pops=[];const r=girl.show(k==='talk'?'greet':t?'idle':k,view());if(r===true)on();else r.then(o=>{if(o&&where===w)on()}).catch(e=>console.warn('engine off',String(e)))}
+  // stage done: her upper body fills the bright part between the words and the record
+  if(where==='greet'){const s=wide?H*.00080:Math.min(H*.00053,W*.00118),top=H*(wide?.10:.205);return[835-W*(wide?.7:.5)/s,95-top/s,W/s,H/s]}
+  const s=H*(wide?.86:.66)/2310,y=H*(wide?.97:.845);return[835-W*(wide?.7:.5)/s,2400-y/s,W/s,H/s]}
+function scene(k){if(!girl)return;const t=k==='talk'||k==='main',w=where=t?'table':k,on=()=>{$('g').classList.add('scene');$('room').classList.toggle('table',t);$('g').classList.toggle('floor',k==='fall')};if(t)on();foes.forEach(f=>f.e?.remove());foes=[];shots=[];bits=[];pops=[];const r=girl.show(k==='talk'?'greet':t?'idle':k,view());if(r===true)on();else r.then(o=>{if(o&&where===w)on()}).catch(e=>console.warn('engine off',String(e)))}
 // her pictures come back into memory shortly before the end of a game
 function expect(){if(!girl||!live||quiet||where)return;const k=m.s==='WIN'?'greet':m.s==='DEAD'||m.hp<(girl.kind==='fall'?55:35)?'fall':m.boss&&m.boss.hp<m.boss.max*.35?'greet':null;if(k&&girl.kind!==k)girl.prepare(k).catch(()=>{});else if(!k&&girl.kind)girl.hide()}
 function leave(){where='';$('g').classList.remove('scene','floor');$('room').classList.remove('table');girl?.hide()}
