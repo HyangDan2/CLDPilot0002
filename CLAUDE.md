@@ -1,0 +1,3 @@
+# CLDPilot0002
+
+@AGENTS.md
