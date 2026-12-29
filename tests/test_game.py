@@ -1,4 +1,4 @@
-"""Real touch and mouse input on game.html: precise fire, cover, slide to reload, guard, hp, broken counter, sound, game over."""
+"""Real touch and mouse input on game.html: precise fire, cover, reload by herself, guard, hp, broken counter, sound, game over."""
 from playwright.sync_api import sync_playwright
 import pathlib
 bad=0
@@ -20,10 +20,11 @@ with sync_playwright() as p:
     E(still); E('m.ammo=24;input.x=.8;input.y=.2'); touch('touchStart',330,500); run(.6); ok('drag: touching does not move the crosshair',abs(g('input.x')-.8)<.001); ok('held beside a defect: she aims but does not fire',g('m.s')=='T2' and g('m.ammo')==24)
     touch('touchMove',330-round(.3*390/1.25),500+round(.1*844/1.25)); run(.35); ok('crosshair on the defect: fires',g('m.ammo')<24 and g('foes[0].hp')<500); a=g('m.ammo'); touch('touchMove',330,500); run(.3); ok('moved off: stops at once',g('m.ammo')>=a-1); ok('no aim help: the crosshair follows the finger only',abs(g('input.x')-.8)<.01)
     hp=g('m.hp'); E("land({dmg:10,X:9,Y:9})"); ok('hit while shooting: her hp drops, not the counter',g('m.hp')==hp-10 and g('m.guard')==100)
-    # slide down while holding
-    for k in range(9): touch('touchMove',330,round(500+k*30)); q.wait_for_timeout(12)
-    run(.35); ok('hold and slide down: magazine change',g('m.s')=='LOAD'); run(1.3); ok('full and still in cover while the finger is low',g('m.ammo')==24 and g('m.s')=='T0'); ok('two clacks',g("log.filter(k=>k==='out'||k==='in').join()")=='out,in')
-    ok('crosshair where it was before the slide',abs(g('input.y')-.2)<.012); [touch('touchMove',330,740-k*20) for k in range(12)]; run(.5); ok('finger back up: aims again',g('m.s')=='T2'); ok('the way back up does not move the crosshair',abs(g('input.y')-.2)<.012 and abs(g('input.x')-.8)<.012); [touch('touchMove',330,520-k*10) for k in range(9)]; ok('above the start it moves again',g('input.y')<.17); [touch('touchMove',330,440+k*10) for k in range(7)]; ok('and down again',abs(g('input.y')-.2)<.02); touch('touchEnd'); run(.5); ok('released: in cover',g('m.s')=='T0')
+    # a quick pull down only aims: no reload, no lag
+    E('m.ammo=9'); run(.05)
+    for k in range(9): touch('touchMove',330,500+k*30)
+    run(.05); ok('a quick pull down does not reload',g('m.s') in('T2','T2R')); ok('the crosshair goes down with the finger',abs(g('input.y')-(.2+240*1.25/844))<.012); touch('touchMove',330,500); ok('and comes back with it',abs(g('input.y')-.2)<.012)
+    E("log.length=0"); run(1.2); ok('nothing to shoot for a while: magazine change by itself',g('m.s')=='LOAD'); run(1.4); ok('two clacks',g("log.filter(k=>k==='out'||k==='in').join()")=='out,in'); ok('full, and she aims again under the same finger',g('m.ammo')==24 and g('m.s') in('T1','T2')); ok('crosshair has not moved',abs(g('input.x')-.8)<.012 and abs(g('input.y')-.2)<.012); touch('touchEnd'); run(.5); ok('released: in cover',g('m.s')=='T0')
     hp=g('m.hp'); E("land({dmg:10,X:9,Y:9})"); ok('hit in cover: the counter takes it',g('m.guard')==90 and g('m.hp')==hp); E("m.guard=4;land({dmg:10,X:9,Y:9})"); run(.3); ok('counter at 0: it breaks',g('m.broken')>0 and 'crash' in g('log')); E("land({dmg:10,X:9,Y:9})"); ok('after that cover does not help',g('m.hp')==hp-10)
     slow=g("(()=>{const f=add('null',{tx:.2,ty:.2,x:.2,y:.2,hp:9,max:9});f.aim=f.full=1;f.aim=.5;strike(f,[9,9]);return f.aim})()"); ok('hitting an aiming defect delays its shot',slow>.5)
     ok('no defect waits behind the laser button',g("(()=>{const b=$('sk').getBoundingClientRect();for(let i=0;i<400;i++)for(const k of['null','lost404','leak','race']){const f={r:KIND[k].r};place(f);if(f.tx*W-f.r*U<b.right&&f.ty*H-f.r*U<b.bottom||f.tx>.9)return false}return true})()"))

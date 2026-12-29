@@ -37,7 +37,7 @@ label.hap{position:fixed;left:-99px;top:0}</style>
 <label class="hap"><input type="checkbox" switch tabindex="-1" aria-hidden="true"></label>
 <script>/*DATA*/</script><script>/*GIRL*/</script><script>
 const $=i=>document.getElementById(i),cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),sm=k=>(k=cl(k),k*k*(3-2*k)),mix=(a,b,k)=>a+(b-a)*k,R=(a,b)=>a+Math.random()*(b-a),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const T1=.12,T1R=.12,GAP=.1,LOAD=1.35,BREATH=3.2,MAG=24,IDLE=.55,el={};
+const T1=.12,T1R=.12,GAP=.1,LOAD=1.35,BREATH=3.2,MAG=24,IDLE=.55,REST=.9,el={};
 const pic=(src,c)=>{if(src.src){const b=document.createElement('div'),i=pic(src.src);i.style.cssText=`left:${src.x*100}%;top:${src.y*100}%;width:${src.w*100}%;height:${src.h*100}%`;b.append(i);b.im=i;b.box=src;if(c)b.className=c;return b}const i=new Image;i.src=src;i.alt='';if(c)i.className=c;return i};
 // ---- room, counter with floor, girl
 $('bg').append(pic(D.p.far,'far'));[[0,.225],[1,.335],[2,.435],[3,.575],[4,.675],[5,.775]].forEach(([n,x])=>{const f=D.p.furn[n],i=pic(f.src),k=n%5?.62:.6,y=.735,w=f.w*k,t=f.h*k;i.style.cssText=`left:${(x-w/2)*100}%;top:${(y-t)*100}%;width:${w*100}%`;const s=document.createElement('div');s.className='sh';s.style.cssText=`left:${(x-w*.45)*100}%;top:${(y-.018)*100}%;width:${w*90}%;height:2.4%`;$('bg').append(s,i)});
@@ -108,7 +108,7 @@ const FIX=12; // a kill repairs the counter a little, as long as it stands
 // tuned with bots.py: beginner about 41 s, average 49 s, expert 56 s (one expert run in five passes a minute)
 let EASE=0;const HARD={drag:[.85,.7],click:[.6,.6]}; // below 1 the minute gets harder more slowly
 const hard=t=>{const k=m.boss?BOSS.ease:t/60*(EASE||HARD[mode][+wide]),j=k*k;return{every:Math.max(.5,2-.5*k-.4*j),most:Math.min(14,4+k+2*j),wait:Math.max(.35,2.4-.6*k-.6*j),aim:Math.max(.45,1.7-.5*k-.35*j),dmg:12+k+4*j,hp:.6+.2*k+.3*j,sib:Math.min(6,2+Math.floor(2*k))}};
-function reset(){m?.wreck?.e?.remove();foes?.forEach(f=>f.e?.remove());m={s:'T0',t:0,z:0,pan:0,age:9,ammo:MAG,cam:0,clock:0,time:0,shots:0,hits:0,kills:0,hp:100,guard:100,next:.5,red:0,wall:9,jolt:9,broken:0,on:null,hint:0,gun:0,aimTo:0,turn:0,look:0,lean:0,sp:0,ray:null,aimed:null,aimT:-9,boss:null,warn:0,sat:0,say:'',sayT:9};foes=[];shots=[];bits=[];pops=[];input.hold=input.load=false;input.tap=null;input.skill=null}
+function reset(){m?.wreck?.e?.remove();foes?.forEach(f=>f.e?.remove());m={s:'T0',t:0,z:0,pan:0,age:9,ammo:MAG,cam:0,clock:0,time:0,shots:0,hits:0,kills:0,hp:100,guard:100,next:.5,red:0,wall:9,jolt:9,broken:0,on:null,hint:0,gun:0,aimTo:0,turn:0,look:0,lean:0,sp:0,ray:null,aimed:null,aimT:-9,boss:null,warn:0,sat:0,rest:0,say:'',sayT:9};foes=[];shots=[];bits=[];pops=[];input.hold=input.load=false;input.tap=null;input.skill=null}
 const bgz=()=>1+.13*m.cam,at=f=>[W/2+(f.x-.5)*W*bgz(),H*.3+(f.y-.3)*H*bgz()],rad=f=>f.r*U*bgz()*(f.grow||1);
 const yr=()=>wide?[.17,.40]:[.14,.54],place=f=>{const[a,b]=yr();f.tx=R(wide?.1:.13,wide?.9:.87);f.ty=R(a,b);if(wide&&Math.abs(f.tx-.5)<.16)f.ty=R(a,.25);
   // no defect waits behind the laser button
@@ -134,15 +134,17 @@ function step(dt,i){
   m.sayT+=dt;
   if(m.s==='DEAD'||m.s==='WIN'){const w=m.s==='WIN',a=w?1.6:.35;m.cam*=Math.exp(-dt*(m.t>a-.3?12:w?0:9));m.gun*=Math.exp(-dt*20);m.lean*=Math.exp(-dt*20);if(live&&!quiet&&m.t>a&&!m.sat){m.sat=1;scene(w?'greet':'fall')}if(live&&m.t>a+(w?.7:.9))finish(w);move(dt);return}
   if(live)m.time+=dt;if(live&&m.time>=BOSS.at&&!m.boss){m.warn=2.4;if(m.guard>0)m.guard=Math.min(100,m.guard+BOSS.fix);play('warn');buzz([80,60,80,60,80]);m.boss=add('legacy',{hp:BOSS.hp,x:.5,y:-.35,tx:.5,ty:wide?.36:.37,r:wide?.27:.365,wait:4,cyc:-2.4,open:false})}m.warn=Math.max(0,m.warn-dt);
-  if(m.s==='T0'){if(i.load&&m.ammo<MAG||m.ammo===0||live&&m.ammo<MAG&&!want&&!i.skill&&m.t>=IDLE){i.load=false;i.tap=null;go('LOAD')}else{i.load=false;if(i.skill){const k=i.skill;i.skill=null;laser(k);if(m.s==='SKILL'){move(dt);return}}if(i.hold||i.tap){go('T1');play('rise')}}m.z=0}
-  else if(m.s==='LOAD'){const a=m.t-dt;if(i.skill&&m.sp<FULL){laser(i.skill);i.skill=null}if(m.ammo>0&&(press||i.skill&&m.sp>=FULL)){go('T0');m.want=false;return step(0,i)}SNAP.forEach((s,n)=>{if(a<s&&m.t>=s){play(n?'in':'out');buzz(n?[18,25,18]:16)}});if(a<.52&&m.t>=.52)play('gate');if(m.t>=LOAD){m.ammo=MAG;go('T0')}}
+  if(m.s==='T0'){if(i.load&&m.ammo<MAG||m.ammo===0||live&&m.ammo<MAG&&!i.skill&&(m.rest||!want&&m.t>=IDLE)){i.load=false;i.tap=null;go('LOAD')}else{i.load=false;if(i.skill){const k=i.skill;i.skill=null;laser(k);if(m.s==='SKILL'){move(dt);return}}if(i.hold||i.tap){go('T1');play('rise')}}m.z=0}
+  else if(m.s==='LOAD'){const a=m.t-dt;if(i.skill&&m.sp<FULL){laser(i.skill);i.skill=null}if(m.ammo>0&&(press||want&&m.rest&&target(i)||i.skill&&m.sp>=FULL)){go('T0');m.rest=0;m.want=false;return step(0,i)}SNAP.forEach((s,n)=>{if(a<s&&m.t>=s){play(n?'in':'out');buzz(n?[18,25,18]:16)}});if(a<.52&&m.t>=.52)play('gate');if(m.t>=LOAD){m.ammo=MAG;m.rest=0;go('T0')}}
   else if(m.s==='T1'){if(m.t>=T1)go('T2')}
   else if(m.s==='T2'||m.s==='T2R'){m.z=zone(i.x);const f=m.on=target(i);if(i.skill){const k=i.skill;i.skill=null;laser(k);if(m.s==='SKILL'){move(dt);return}}if(f){m.aimed=f;m.aimT=m.clock}
     if(i.load&&m.ammo===MAG)i.load=false;
     // no aim help: she fires only while the crosshair is on a defect. A quick click still hits the defect that was clicked
     if(i.tap&&!foes.includes(i.tap)||i.tap?.dead)i.tap=null;const v=f||i.tap;
     if((i.hold||i.tap)&&!i.load&&v&&m.ammo>0&&m.age>=GAP&&(m.s==='T2R'||m.t>.04)){m.age=0;m.ammo--;m.shots++;go('T2R');buzz(9);play('shot');i.tap=null;strike(v,f||v.kind==='legacy'?[i.x*W,i.y*H]:at(v));if(!m.ammo)play('dry')}
-    else if(!i.hold&&!i.tap&&m.age>(mode==='click'?.3:.08)||m.ammo===0&&m.age>.15||i.load){go('T1R');play('hide')}}
+    else if(!i.hold&&!i.tap&&m.age>(mode==='click'?.3:.08)||m.ammo===0&&m.age>.15||i.load){go('T1R');play('hide')}
+    // held, but nothing under the crosshair for a while: she uses the time to change the magazine
+    else if(live&&i.hold&&!v&&m.ammo<MAG&&m.t>=REST){m.rest=1;go('T1R');play('hide')}}
   else if(m.s==='SKILL'){const y=m.ray;if(!y.f.dead)y.p=y.f.kind==='legacy'?corePos(y.f):at(y.f);if(m.t>=.16&&!y.hit){y.hit=true;m.jolt=.02;burst(y.p[0],y.p[1],26,'#cdbcff',420);if(!y.f.dead){m.hits++;if(y.f.kind==='legacy'&&(y.f.hp-=BOSS.beam)>0)y.f.hit=1;else fell(y.f)}}if(m.s==='SKILL'&&m.t>=.62)go(i.hold?'T2':'T1R')}
   else if(m.s==='T1R'&&m.t>=T1R){m.z=0;go('T0')}
   const fire=m.s==='T2'||m.s==='T2R'||m.s==='SKILL';m.cam+=((fire?1:0)-m.cam)*(1-Math.exp(-dt*(fire?32:30)));m.gun+=((fire?m.aimTo:0)-m.gun)*(1-Math.exp(-dt*(fire?26:40)));m.lean+=((fire?m.look:0)-m.lean)*(1-Math.exp(-dt*(fire?13:40)));m.pan+=((fire&&m.z?m.z/ZONE.at(-1):0)-m.pan)*(1-Math.exp(-dt*18));move(dt);
@@ -168,7 +170,7 @@ function scene(k){if(!girl)return;const t=k==='talk'||k==='main';where=t?'table'
 function leave(){where='';$('g').classList.remove('scene');$('room').classList.remove('table');girl?.hide()}
 const cutTo=f=>{const c=$('cut');if(calm||location.hash.includes('film')){f();return}c.style.transition='opacity .14s';c.style.opacity=1;setTimeout(()=>{f();c.style.transition='opacity .3s';c.style.opacity=0},150)};
 function home(){live=false;reset();$('over').hidden=$('talk').hidden=true;$('start').hidden=false;$('g').classList.remove('on');scene('main')}
-const LINES=['자기야, 안녕! 나 향단이야!','초차원 Bar에 프로그래밍 불량들이 숨어들었어. 자기야, 나랑 같이 잡아 줘!',()=>(mode==='click'?'적을 클릭하면 쏘고, 누르고 있으면 계속 쏴. 손을 떼면 테이블 뒤로 숨을게.':'손가락을 끌어 적을 겨누면 쏘고, 손을 떼면 테이블 뒤로 숨을게.')+' 테이블도 계속 맞으면 부서지니까 조심해!',()=>mode==='click'?'잠깐 숨어 있으면 탄창은 내가 알아서 채울게. 번개 게이지가 가득 차면, 적을 겨누고 E 키! 레이저가 나가.':'잠깐 숨어 있으면 탄창은 내가 알아서 채울게. 번개 게이지가 가득 차면, 적을 겨눈 채 왼쪽 위 번개 버튼을 눌러! 레이저가 나가.','1분을 버티면 보스가 와. 약점이 빛날 때만 공격이 통하니까, 레이저는 그때를 위해 아껴 둬!','그럼 자기야, 게임 시작해 볼까?'];
+const LINES=['자기야, 안녕! 나 향단이야!','초차원 Bar에 프로그래밍 불량들이 숨어들었어. 자기야, 나랑 같이 잡아 줘!',()=>(mode==='click'?'적을 클릭하면 쏘고, 누르고 있으면 계속 쏴. 손을 떼면 테이블 뒤로 숨을게.':'손가락을 끌어 적을 겨누면 쏘고, 손을 떼면 테이블 뒤로 숨을게.')+' 테이블도 계속 맞으면 부서지니까 조심해!',()=>mode==='click'?'안 쏘고 있으면 탄창은 내가 알아서 채울게. 번개 게이지가 가득 차면, 적을 겨누고 E 키! 레이저가 나가.':'안 쏘고 있으면 탄창은 내가 알아서 채울게. 번개 게이지가 가득 차면, 적을 겨눈 채 왼쪽 위 번개 버튼을 눌러! 레이저가 나가.','1분을 버티면 보스가 와. 약점이 빛날 때만 공격이 통하니까, 레이저는 그때를 위해 아껴 둬!','그럼 자기야, 게임 시작해 볼까?'];
 function talk(n=0){step1=n;$('start').hidden=true;$('talk').hidden=false;{const l=LINES[n];$('line').textContent=l.call?l():l}const end=n===LINES.length-1;$('chips').innerHTML=end?'<button data-k="0">다시 듣기</button><button class="main" data-k="go">시작하자!</button>':'<button data-k="go">건너뛰기</button><button data-k="next">다음</button>';if(n===0)scene('talk');play('talk')}
 $('talk').onclick=e=>{const k=e.target.closest('button')?.dataset.k;wake();if(k==='go')cutTo(start);else if(k==='0')talk(1);else if(step1<LINES.length-1)talk(step1+1);else cutTo(start)};
 function start(){wake();leave();reset();$('start').hidden=$('over').hidden=$('talk').hidden=true;live=true;$('g').classList.add('on');play('ok')}
@@ -216,24 +218,12 @@ function draw(i){
   text($('tm'),m.time.toFixed(1));$('tm').style.color=m.time>=60?'#f6dfae':'';text($('kl'),String(m.kills));const an=String(m.ammo);if($('am').n!==an){$('am').n=an;$('am').innerHTML=`${an} <small>/ ${MAG}</small>`}
 }
 // ---- input. The crosshair floats above a finger, so that the finger does not hide the defect
-let trail=[],latch=false,down=false,pid=null,was=[0,0,0,0];let lastT=0,fall=0;const g=$('g'),GAIN=1.25;
-let back=null,pre=null; // pre: finger and crosshair just before a quick pull began
-function settle(dt){if(back){const k=1-Math.exp(-dt*20);input.x+=(back[0]-input.x)*k;input.y+=(back[1]-input.y)*k;if(Math.abs(back[1]-input.y)*H<.5){[input.x,input.y]=back;back=null}}if(wait>0&&!latch&&(!down||performance.now()-waitT>50)){if(!down){wait=0;return}const k=Math.min(wait,Math.max(wait*dt*22,200*dt));wait-=k;input.y=cl(input.y+k*GAIN/H,.03,.97)}}
-
-// a mouse points, a finger pushes the crosshair along. debt: how far the finger is below the place where a slide to reload
-// began; its way back up pays that off first, so the crosshair stays where it was
-let debt=0,wait=0,waitT=0;
-const mv=e=>{if(mode==='click'){if(!down&&e.target.closest?.('button'))return;input.x=cl(e.clientX/W);input.y=cl(e.clientY/H)}else if(down){let dx=e.clientX-was[0],dy=e.clientY-was[1];if(fall<.25&&!latch)pre=[e.timeStamp,0,was[1],input.x,input.y];fall=fall*.55+.45*dy/cl(e.timeStamp-lastT,8,20);
-  if(latch){debt=Math.max(0,debt+dy);dx=dy=0}else if(debt&&dy<0){const k=Math.min(debt,-dy);debt-=k;dy+=k}
-  // a quick pull down may be a reload: hold it back until that is clear, then let the crosshair catch up (settle) or drop it
-  else if(m.ammo<MAG&&dy>0&&dy>Math.abs(dx)*1.2&&fall>.4){wait+=dy;waitT=performance.now();dx=dy=0}else if(wait>0&&dy<0){const k=Math.min(wait,-dy);wait-=k;dy+=k}lastT=e.timeStamp;
-  input.x=cl(input.x+dx*GAIN/W);input.y=cl(input.y+dy*GAIN/H,.03,.97)}};
-function slide(e){const n=performance.now(),T=180;if(!trail.some(p=>n-p[0]<T))trail.push([n-1,...was]);was=[e.clientX,e.clientY,input.x,input.y];trail.push([n,...was]);trail=trail.filter(p=>n-p[0]<260);
-  const a=trail.filter(p=>n-p[0]<T).reduce((a,p)=>p[2]<a[2]?p:a),dy=e.clientY-a[2],dx=Math.abs(e.clientX-a[1]);const far=Math.max(70,H*.11);if(!latch&&(dy>far&&dx<dy*.7||wait>far)&&m.ammo<MAG){latch=true;input.load=true;input.hold=false;input.tap=null;if(mode==='drag'){const o=pre&&e.timeStamp-pre[0]<600?pre:trail.reduce((a,p)=>p[2]<a[2]?p:a);back=[o[3],o[4]];debt=e.clientY-o[2];wait=0}}
-  else if(latch&&m.s!=='LOAD'&&!input.load&&trail[0][2]-e.clientY>12){latch=false;input.hold=mode==='drag';trail=[]}}
-g.onpointerdown=e=>{wake();if(pid===null)mode=e.pointerType==='mouse'?'click':'drag';if(!live||paused||pid!==null||e.target.closest('button,#set'))return;e.preventDefault();pid=e.pointerId;trail=[];latch=false;debt=wait=fall=0;back=pre=null;lastT=e.timeStamp;mv(e);was=[e.clientX,e.clientY,input.x,input.y];down=true;input.tap=mode==='click'?target(input):null;input.hold=mode==='drag'||!!input.tap;try{g.setPointerCapture(pid)}catch{}};
-g.onpointermove=e=>{if(!live||paused||pid!==null&&e.pointerId!==pid)return;mv(e);if(down)slide(e)};
-const lift=e=>{if(e&&e.pointerId!==pid)return;pid=null;down=latch=false;input.hold=false};g.onpointerup=g.onpointercancel=lift;g.oncontextmenu=e=>e.preventDefault();
+let down=false,pid=null,was=[0,0];const g=$('g'),GAIN=1.25;
+// a mouse points, a finger pushes the crosshair along
+const mv=e=>{if(mode==='click'){if(!down&&e.target.closest?.('button'))return;input.x=cl(e.clientX/W);input.y=cl(e.clientY/H)}else if(down){input.x=cl(input.x+(e.clientX-was[0])*GAIN/W);input.y=cl(input.y+(e.clientY-was[1])*GAIN/H,.03,.97)}was=[e.clientX,e.clientY]};
+g.onpointerdown=e=>{wake();if(pid===null)mode=e.pointerType==='mouse'?'click':'drag';if(!live||paused||pid!==null||e.target.closest('button,#set'))return;e.preventDefault();pid=e.pointerId;mv(e);down=true;input.tap=mode==='click'?target(input):null;input.hold=mode==='drag'||!!input.tap;try{g.setPointerCapture(pid)}catch{}};
+g.onpointermove=e=>{if(!live||paused||pid!==null&&e.pointerId!==pid)return;mv(e)};
+const lift=e=>{if(e&&e.pointerId!==pid)return;pid=null;down=false;input.hold=false};g.onpointerup=g.onpointercancel=lift;g.oncontextmenu=e=>e.preventDefault();
 // the page itself never scrolls, zooms or drags
 const stop=e=>{if(e.cancelable&&!e.target.closest?.('#set .box'))e.preventDefault()};for(const n of['gesturestart','gesturechange','gestureend','dblclick','dragstart','selectstart'])document.addEventListener(n,stop,{passive:false});document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault();else stop(e)},{passive:false});document.addEventListener('wheel',e=>{if(e.ctrlKey||live)e.preventDefault()},{passive:false});
 function settings(o){paused=o;$('set').hidden=!o;lift();if(o){$('son').checked=!mute;$('mon').checked=music;$('done').focus({preventScroll:true})}}
@@ -241,6 +231,6 @@ $('gear').onclick=e=>{e.stopPropagation();wake();settings(true)};$('done').oncli
 $('begin').onclick=()=>{wake();girl?talk(0):cutTo(start)};$('again').onclick=()=>cutTo(start);$('home').onclick=()=>cutTo(home);for(const[n,f]of[['sk',()=>input.skill=[input.x,input.y]],['re',()=>input.load=true]]){$(n).onpointerdown=()=>{if(live&&!paused)f()};$(n).onclick=e=>{if(live&&!e.detail)f()}}$('snd').onclick=()=>{wake();mute=!mute;try{localStorage.hd2copsMute=+mute}catch{}snd()};addEventListener('keydown',e=>{if(e.key==='e'||e.key==='E'||e.key==='ㄷ')input.skill=[input.x,input.y];if(e.key==='r'||e.key==='R'||e.key==='ㄱ')input.load=true});
 addEventListener('resize',()=>{size();if(girl&&where)girl.place(view())});size();snd();reset();draw(input);
 $('rb').src=D.room.bg;$('rt').src=D.room.table;window.ready=Promise.all([GIRL.openGirl($('girl'),D.girl),...Object.values(FX).map(i=>i.decode().catch(()=>{})),...['cover','r0','r1','r2'].map(n=>el[n].im.decode().catch(()=>{}))]).then(([g])=>g).then(g=>{girl=g;if(!live)scene('main')}).catch(e=>console.warn('engine off',String(e)));
-window.tick=dt=>{settle(dt);step(dt,input);draw(input);return m.s};
+window.tick=dt=>{step(dt,input);draw(input);return m.s};
 let last=0;if(!location.hash.includes('film'))requestAnimationFrame(function f(n){const d=Math.min(.05,(n-(last||n))/1000);last=n;if(!document.hidden&&!paused)tick(d);requestAnimationFrame(f)});
 </script></html>
