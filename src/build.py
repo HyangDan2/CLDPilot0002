@@ -15,8 +15,14 @@ def ground(i,feet=None):      # contact shadow under every knee and shoe that to
 for n in('cover','r0','r1','r2'): D['img'][n]=uri(ground(get(D['img'][n])))
 D['p'].update(json.load(open('load_parts.json')))
 D['p']['l0']=uri(ground(get(D['p']['l0'])))
+rgba0=lambda a,al:Image.fromarray(np.dstack([a,al*255]).clip(0,255).astype('uint8')); EYES=(745,860,1310,1130)
 def key(p,size):
     a=np.asarray(Image.open(p).convert('RGB').resize(size,3)).astype(float); m=np.maximum(a[...,0],a[...,2]); al=np.clip((95-(a[...,1]-m))/70,0,1); a[...,1]=np.minimum(a[...,1],m+3); return a,al
+for n in('down','up'):   # reload: only the eyes come from the new heads, the hair stays
+    f='../../sources/hyangdani/gemini-cops/load/load_head_'+n+'.png'
+    if not os.path.exists(f): continue
+    c=np.asarray(Image.open(f).convert('RGB').resize((1800,1800),3)).astype(float); m=np.zeros((1800,1800)); m[EYES[1]:EYES[3],EYES[0]:EYES[2]]=1; m=nd.gaussian_filter(m,16)
+    o=Image.new('RGBA',(1662,2496)); h=rgba0(c,m).resize((600,600),1); o.paste(h,(540,970)); D['p']['eyes_'+n]=uri(o.resize((1110,1665),3),90)
 B='../../sources/bar/gemini-bar/'
 a,al=key(B+'cops_front.png',(2240,1260)); t=int(np.argmax((al>.5).mean(1)>.9))+2
 def unmark(a):                # the panels repeat every 0.2853 of the width: cover the watermark with its neighbour
@@ -26,6 +32,14 @@ a=unmark(a); D['p']['front']=uri(Image.fromarray(a[t:].clip(0,255).astype('uint8
 up=60; strip=a[1200:1258]; n=460; src=a[1258-up:1258]   # the marble goes on below the picture: mirrored, stretched towards the viewer, darker
 z=(np.arange(n)/n)**.85*2.6*57; tri=np.abs((z+57)%114-57); lo=np.floor(57-tri).astype(int).clip(0,57); hi=(lo+1).clip(0,57); w=(57-tri-lo)[:,None,None]; ext=(strip[lo]*(1-w)+strip[hi]*w)*np.interp(np.arange(n),[0,130,n],[1,1.75,.75])[:,None,None]
 D['p']['floor']=uri(Image.fromarray(np.concatenate([src,ext]).clip(0,255).astype('uint8')),80); D['floorTop']=(1258-up-t)/2240
+if os.path.exists(B+'cops_front_cracked.png'):   # only the damage, in three steps; the counter itself stays the first picture
+    f=lambda n:np.asarray(Image.open(B+n).convert('RGB').resize((2240,1260),3)).astype(float); c=f('cops_front_cracked.png'); dif=nd.gaussian_filter(np.abs(c-f('cops_front.png')).max(2),2); hard=dif>15; hard[:t+3]=0; hard[1170:]=0; hard[960:,1950:]=0
+    q,z=nd.label(nd.binary_dilation(hard,iterations=9)); sz=nd.sum(hard,q,range(1,z+1)); L=[k for k in range(1,z+1) if sz[k-1]>120]; L.sort(key=lambda k:nd.center_of_mass(q==k)[1] if 0 else np.where((q==k).any(0))[0].mean()); step=np.zeros(z+1,int)
+    for n,k in enumerate(L): step[k]=1+(n*2)%3
+    D['p']['crack']=[]
+    for s in(1,2,3):
+        m=nd.gaussian_filter(nd.binary_dilation((step[q]==s)&hard,iterations=5).astype(float),2.5); m[:t]=0; D['p']['crack'].append(uri(rgba(c,m).crop((0,t,2240,1260)),82))
+    print('damage pieces',len(L))
 if os.path.exists(B+'cops_front_broken.png'):
     b,bl=key(B+'cops_front_broken.png',(2240,1260)); bl[1210:1258]*=np.linspace(1,0,48)[:,None]; bl[1258:]=0; D['p']['broken']=uri(rgba(unmark(b),bl).crop((0,t-120,2240,1260)),84); D['brokenTop']=120/2240
 G='../../sources/defects/gemini-defects/'; D['foe']={}
@@ -46,7 +60,25 @@ if os.path.exists(G+'legacy_armor.png'):
         for u,v in((966,740),(1316,850),(622,850),(966,1108)):   # the order of CORES
             u,v=round(u*1536/1932),round(v*1536/1932); i=rgba(b[v-R:v+R,u-R:u+R],m); L.append(dict(src=uri(i,90),x=((u-x.min())*K+18)/q0.width,y=((v-y.min())*K+18)/q0.height,w=2*R*K/q0.width))
         D['foe']['legacy']['open']=L
+    if os.path.exists(G+'legacy_down.png'):   # beaten: the same frame, the whole picture changes
+        b,bl=key(G+'legacy_down.png',(1536,1536)); bl[1390:,1390:]=0; b=rgba(b,bl).crop((x.min(),y.min(),x.max()+1,y.max()+1)).resize(c.size,3); o=Image.new('RGBA',q0.size); o.paste(b,(18,18)); D['foe']['legacy']['down']=uri(o,88)
 
+# light effects: black turns into transparency
+if os.path.exists(G+'fx_sheet.png'):
+    a=np.asarray(Image.open(G+'fx_sheet.png').convert('RGB').resize((1600,1600),3)).astype(float); a=(a-7).clip(0,255)*255/248; D['fx']={}
+    for n,(x0,y0,x1,y1,w) in dict(beam=(80,250,720,560,512),hit=(890,90,1510,710,300),boom=(80,880,720,1520,420),bolt=(940,940,1460,1460,220)).items():
+        c=a[y0:y1,x0:x1]; m=c.max(2); q=Image.fromarray(np.dstack([c*255/np.maximum(m,1)[...,None],m]).clip(0,255).astype('uint8'))
+        e=np.minimum.reduce([np.arange(q.width)[None].repeat(q.height,0),np.arange(q.width)[None,::-1].repeat(q.height,0),np.arange(q.height)[:,None].repeat(q.width,1),np.arange(q.height)[::-1,None].repeat(q.width,1)]); q.putalpha(Image.fromarray((np.asarray(q)[...,3]*np.clip(e/24,0,1)).astype('uint8')))   # no hard cell border
+        q=q.resize((w,round(w*q.height/q.width)),3); D['fx'][n]=uri(q,88)
+# HUD icons, cut one by one
+if os.path.exists(G+'ui_sheet.png'):
+    a,al=key(G+'ui_sheet.png',(1536,1536)); D['ui']={}; names='shield heart clock bug laser mag sound set aim'.split()
+    for k,n in enumerate(names):
+        x0,y0=k%3*512,k//3*512; c,l=a[y0:y0+512,x0:x0+512],al[y0:y0+512,x0:x0+512].copy()
+        if k==8: l[440:,440:]=0
+        q,z=nd.label(l>.4); sz=nd.sum(l>.4,q,range(1,z+1)); l*=nd.binary_dilation(np.isin(q,1+np.where(sz>60)[0]),iterations=3); y,x=np.where(l>.4); cx,cy,h=(x.min()+x.max())/2,(y.min()+y.max())/2,max(np.ptp(x),np.ptp(y))/2+5; i=rgba(c,l).crop((round(cx-h),round(cy-h),round(cx+h),round(cy+h))).resize((144,144) if n=='aim' else (96,96),3); D['ui'][n]=uri(i,92)
+        if n=='aim': t=np.asarray(i).astype(float); u=t[...,:3].max(2,keepdims=True); D['ui']['aimOn']=uri(Image.fromarray(np.dstack([u*[1.05,.36,.56],t[...,3]]).clip(0,255).astype('uint8')),92)
+    print('icons',list(D['ui']))
 # front shooting cut in layers. The rifle is its own whole picture; hands and body are cut from the key picture
 import gun_split as GS
 k0=D['img']['0']; pic0=get(k0); A0=np.asarray(pic0).astype(float); al0=A0[...,3]/255; M=lambda p:np.asarray(GS.mask(p,pic0.size)).astype(float)/255; allm=M(GS.ALL)
