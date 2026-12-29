@@ -7,7 +7,8 @@ let all: [(String, String, Double)] = [
  ("shooting", "window.hog=setInterval(()=>{m.hp=m.guard=100},50);input.x=.5;input.y=.3;input.hold=true", 4), ("reload", "input.hold=false;input.load=true", 3),
  ("busy play 20 s", "m.next=0;m.time=30;window.sw=setInterval(()=>{const f=foes.find(f=>!f.gone);if(f){const p=at(f);input.x=p[0]/W;input.y=p[1]/H}input.hold=!!f&&m.ammo>0;if(m.ammo<1)input.load=true},120)", 20),
  ("boss 10 s", "m.time=59.9", 10), ("game over", "clearInterval(sw);clearInterval(hog);input.hold=false;m.guard=0;m.hp=1;m.hp=0;try{finish(false);scene('fall')}catch(e){}", 4), ("second game", "start();m.next=0", 5)]
-let steps = CommandLine.arguments.count > 2 ? [all[2], all[3], (all[5].0, all[5].1, 7.0)] : all
+let pick = ProcessInfo.processInfo.environment["STEPS"].map { $0.split(separator: ",").compactMap { Int($0) } }
+let steps = pick != nil ? pick!.map { all[$0] } : CommandLine.arguments.count > 2 ? [all[2], all[3], (all[5].0, all[5].1, 7.0)] : all
 class A: NSObject, NSApplicationDelegate, WKNavigationDelegate { var w: NSWindow!, v: WKWebView!, peak = 0
  func applicationDidFinishLaunching(_ n: Notification) {
   let c = WKWebViewConfiguration(); let s = WKUserScript(source: "window.errs=[];window.fr=[];(function f(t){fr.push(t);requestAnimationFrame(f)})(performance.now());addEventListener('error',e=>errs.push(e.message))", injectionTime: .atDocumentStart, forMainFrameOnly: true); c.userContentController.addUserScript(s)
