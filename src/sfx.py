@@ -65,8 +65,11 @@ X['warn']=room(sat(mix(1.7,*[(a,w(f,.3),.32) for a,f in((0,Fs/2),(.42,note(55)),
 X['over']=room(mix(2.0,*[(i*.23,bell(f,1.2,5),.3) for i,f in enumerate((Cs,As,Fs,note(61)))],(0,sweep(90,42,1.4,3)*env(1.4,.02,3),.5)),.42,1.8,5000)
 X['ok']=room(mix(1.6,*[(i*.085,bell(f,1.1,5.5),.27) for i,f in enumerate((Fs,As,Cs,Fs5,As5))]),.38,1.5,9000)
 X['talk']=room(mix(.35,(0,bell(Cs,.3,7),.22),(.045,bell(Fs5,.3,7),.18)),.2,.6,9000)
+# recovery: a glint when it appears, a warm rising chord when it is taken
+X['gift']=room(mix(.8,(0,bell(2*Fs5,.5,8),.22),(.06,bell(2*Cs6,.6,8),.2),(0,noise(.4,4000,12000,8000,17000)*env(.4,.05,6),.05)),.36,1.1,10000)
+X['heal']=room(mix(1.3,*[(i*.055,bell(f,.9,5),.26) for i,f in enumerate((Fs,As,Cs,Fs5,Cs6))],(0,noise(.45,1500,6000,4000,14000)*np.sin(np.pi*t(.45)/.45)**2,.10)),.36,1.2,9000)
 # loudness: each sound gets its place next to a shot (rms of the loudest 50 ms)
-LV=dict(shot=-17,hit=-23,block=-21,clang=-19,kill=-15,boom=-11.5,rise=-28,hide=-26,out=-20,gate=-26,dry=-24,aim=-22,foe=-20,guard=-17,hurt=-13.5,crash=-12.5,laser=-11.5,ready=-20,weak=-19,shut=-18,warn=-17,over=-18,ok=-19,talk=-28); LV['in']=-17
+LV=dict(gift=-22,heal=-17,shot=-17,hit=-23,block=-21,clang=-19,kill=-15,boom=-11.5,rise=-28,hide=-26,out=-20,gate=-26,dry=-24,aim=-22,foe=-20,guard=-17,hurt=-13.5,crash=-12.5,laser=-11.5,ready=-20,weak=-19,shut=-18,warn=-17,over=-18,ok=-19,talk=-28); LV['in']=-17
 Y=[]; M={}; at=.05
 for n,y in X.items():
     d=S.sosfilt(S.butter(2,30,'high',fs=r,output='sos'),y,axis=0); q=int(.05*r); p=np.convolve((d**2).mean(1),np.ones(q)/q,'valid').max(); d*=10**(LV[n.rstrip('0123456789')]/20)/np.sqrt(p); pk=abs(d).max(); d=np.where(abs(d)>.7,np.sign(d)*(.7+.28*np.tanh((abs(d)-.7)/.28)),d)
