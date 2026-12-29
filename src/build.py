@@ -97,4 +97,10 @@ t=np.asarray(G0['arm']).astype(float); G0['arm']=rgba(t[...,:3],t[...,3]/255*M(G
 D['gun']={n:uri(i) for n,i in G0.items()}; D['img']['0']=D['gun']['body']; print('front cut:',list(G0))
 GG=json.load(open('girl.json')); D['girl']=GG['files']   # run girl.py after a change of the engine or its motions
 R='../../assets/background/bar/images/'; D['room']=dict(bg=uri(Image.open(R+'background.png').convert('RGB')),table=uri(Image.open(R+'table.png').convert('RGBA'),90))
+# phones: every character picture and overlay keeps only its drawn part; the page puts it back in place
+def crop(u,room=0):
+    i=get(u); b=i.getchannel('A').point(lambda v:255*(v>3)).getbbox() or (0,0,8,8); b=(max(0,b[0]-2),max(0,b[1]-2),min(i.width,b[2]+2),min(i.height,b[3]+2)); return dict(src=uri(i.crop(b),88),x=b[0]/i.width,y=b[1]/i.height,w=(b[2]-b[0])/i.width,h=(b[3]-b[1])/i.height)
+for d,ks in((D['img'],list(D['img'])),(D['gun'],[k for k in D['gun'] if isinstance(D['gun'][k],str)]),(D['p'],[k for k in D['p'] if isinstance(D['p'][k],str) and (k[0]=='l' or k[:4]=='eyes')])):
+    for k in ks: d[k]=crop(d[k])
+D['p']['crack']=[crop(u) for u in D['p'].get('crack',[])]
 o=open('game_page.html').read().replace('/*DATA*/','const D='+json.dumps(D)).replace('/*GIRL*/',GG['js'].replace('</script','<\\/script')); open('game.html','w').write(o); print('game.html',round(len(o)/1e6,2),'MB, defects drawn:',list(D['foe']),'broken counter:','broken' in D['p'])

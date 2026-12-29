@@ -19,7 +19,8 @@ PC 키: `R` 재장전, `E` 레이저, `Esc` 설정. 1분을 버티면 보스가 
 
 - `index.html`: 배포되는 게임. 그림과 엔진이 한 파일에 들어 있다. 직접 고치지 않는다.
 - `src/`: 화면과 규칙(`page.html`), 묶는 스크립트. 캐릭터와 원화는 캐릭터 스튜디오 PKPilot0023에 있어서 묶기는 그쪽 작업 폴더에서 한다.
-- `tests/`: Playwright 검사. `python tests/test_game.py`
+- `tests/`: Playwright 검사. `python tests/test_game.py`, `test_talk.py`
+- `tests/mem.swift`: 아이폰과 같은 WebKit에서 장면별 메모리와 프레임을 잰다 (macOS). `swiftc -O tests/mem.swift -o /tmp/mem && /tmp/mem index.html`. 최대 700MB를 넘기지 않는다. `will-change`를 다시 넣으면 아이폰에서 페이지가 닫힌다.
 
 `main`에 올리면 GitHub Pages에 바로 공개된다. 올리기 전에 승인을 받는다.
 
