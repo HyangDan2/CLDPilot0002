@@ -10,8 +10,10 @@
 | --- | --- | --- |
 | 사격 | 손가락을 끌어 조준점을 적에 맞춘다 | 적을 클릭한다. 누르고 있으면 계속 쏜다 |
 | 숨기 | 손을 뗀다 | 버튼을 뗀다 |
-| 재장전 | 누른 채 아래로 밀거나 탄창 버튼 | `R` 또는 탄창 버튼 |
-| 레이저 | 게이지가 차면 적 위에서 위로 밀거나 번개 버튼 | 게이지가 차면 `E` 또는 번개 버튼 |
+| 재장전 | 0.5초쯤 안 쏘면 자동. 바로 하려면 누른 채 아래로 밀거나 탄창 버튼 | `R` 또는 탄창 버튼 |
+| 레이저 | 게이지가 차면 적을 겨눈 채 왼쪽 위 번개 버튼 | 게이지가 차면 `E` 또는 번개 버튼 |
+
+재장전 중에 쏘면 취소된다. 탄창이 비었으면 취소되지 않는다.
 
 PC 키: `R` 재장전, `E` 레이저, `Esc` 설정. 1분을 버티면 보스가 나오고, 약점이 열렸을 때만 피해를 준다.
 
@@ -20,7 +22,8 @@ PC 키: `R` 재장전, `E` 레이저, `Esc` 설정. 1분을 버티면 보스가 
 - `index.html`: 배포되는 게임. 그림과 엔진이 한 파일에 들어 있다. 직접 고치지 않는다.
 - `src/`: 화면과 규칙(`page.html`), 묶는 스크립트. 캐릭터와 원화는 캐릭터 스튜디오 PKPilot0023에 있어서 묶기는 그쪽 작업 폴더에서 한다.
 - `bgm.mp3`: 배경 음악. 구글 Lyria로 만든 곡에서 48마디(95 BPM, 121초)를 잘라 끊김 없이 반복한다. `src/loop.py`가 자른다
-- `tests/`: Playwright 검사. `python tests/test_game.py`, `test_talk.py`, `test_mouse.py`, `test_music.py`
+- `sfx.mp3`: 효과음 30개를 한 파일에 담았다. `src/sfx.py`가 만든다
+- `tests/`: Playwright 검사. `python tests/test_game.py`, `test_talk.py`, `test_mouse.py`, `test_music.py`, `test_reload.py`
 - `tests/mem.swift`: 아이폰과 같은 WebKit에서 장면별 메모리와 프레임을 잰다 (macOS). `swiftc -O tests/mem.swift -o /tmp/mem && /tmp/mem index.html`. 최대 700MB를 넘기지 않는다. `will-change`를 다시 넣으면 아이폰에서 페이지가 닫힌다.
 
 `main`에 올리면 GitHub Pages에 바로 공개된다. 올리기 전에 승인을 받는다.

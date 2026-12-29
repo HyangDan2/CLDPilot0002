@@ -8,7 +8,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(); q=b.new_page(viewport=dict(width=1440,height=810)); err=[]; q.on('pageerror',lambda e:err.append(str(e))); q.goto('file://'+str(pathlib.Path(__file__).parent.parent.joinpath('index.html').resolve())+'#film'); q.evaluate('ready'); E=q.evaluate; run=lambda s:E(f'for(let i=0;i<{round(s*60)};i++)tick(1/60)')
     q.click('#begin'); seen=''
     for _ in range(5): q.click('#line'); seen+=q.inner_text('#line')
-    ok('the talk explains click, R and E','클릭하면' in seen and 'R 키' in seen and 'E 키' in seen); q.click('#line'); ok('started, click control',E("live&&mode==='click'"))
+    ok('the talk explains click, reload and E','클릭하면' in seen and '알아서 채울게' in seen and 'E 키' in seen); q.click('#line'); ok('started, click control',E("live&&mode==='click'"))
     still="foes.forEach(f=>f.e?.remove());foes=[];m.next=999;add('lost404',{x:.5,y:.3,tx:.5,ty:.3,turn:999,wait:999,hp:500,max:500})"; E(still); X,Y=720,243
     q.mouse.click(200,200); run(.5); ok('click beside a defect: nothing, she stays in cover',E("m.ammo===24&&m.s==='T0'")); q.mouse.move(200,200); q.mouse.down(); run(.5); ok('holding beside a defect: nothing',E("m.ammo===24&&m.s==='T0'")); q.mouse.up()
     q.mouse.click(X,Y); run(.35); ok('click on a defect: one shot',E('m.ammo===23&&foes[0].hp===499')); run(.7); ok('then back in cover',E("m.s==='T0'"))
