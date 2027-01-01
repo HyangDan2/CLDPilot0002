@@ -1,0 +1,26 @@
+# Runs on HD2Git (the Mac mini), not on GitHub. Checks only, publishes nothing.
+name: Check
+on: [push]
+jobs:
+  check:
+    runs-on: mac
+    steps:
+      - name: Get the source
+        run: |
+          git clone -q --depth 1 -b "${{ gitea.ref_name }}" "${{ gitea.server_url }}/${{ gitea.repository }}.git" .
+          git log --oneline -1
+      - name: Scripts can be read
+        run: |
+          node -e '
+            const fs = require("fs"), vm = require("vm"), page = fs.readFileSync("index.html", "utf8"); let n = 0;
+            for (const [, kind, code] of page.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
+              if (!code.trim() || /src=|json|module/.test(kind)) continue;
+              new vm.Script(code); n++;
+            }
+            if (!n) throw new Error("no script found"); console.log(n + " scripts fine, " + page.length + " characters");'
+      - name: Sound files are there
+        run: for f in bgm.mp3 sfx.mp3 voice.mp3; do test -s $f && grep -q "$f" index.html && ls -l $f; done
+      - name: Compare with the mirror page
+        run: |
+          curl -fsS -m 60 -o live.html "${{ gitea.server_url }}/../pages/CLDPilot0002/"
+          if cmp -s live.html index.html; then echo "same as the mirror page"; else echo "differs from the mirror page (only a note)"; fi
