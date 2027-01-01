@@ -7,7 +7,7 @@ jobs:
     steps:
       - name: Get the source
         run: |
-          git clone -q --depth 1 -b "${{ gitea.ref_name }}" "${{ gitea.server_url }}/${{ gitea.repository }}.git" .
+          git clone -q --depth 1 -b "${{ gitea.ref_name }}" "https://hd2lab.duckdns.org/hd2git/${{ gitea.repository }}.git" .
           git log --oneline -1
       - name: Scripts can be read
         run: |
@@ -19,8 +19,8 @@ jobs:
             }
             if (!n) throw new Error("no script found"); console.log(n + " scripts fine, " + page.length + " characters");'
       - name: Sound files are there
-        run: for f in bgm.mp3 sfx.mp3 voice.mp3; do test -s $f && grep -q "$f" index.html && ls -l $f; done
+        run: for f in bgm.mp3 sfx.mp3 voice.mp3; do test -s $f && grep -q "$f" index.html && wc -c $f; done
       - name: Compare with the mirror page
         run: |
-          curl -fsS -m 60 -o live.html "${{ gitea.server_url }}/../pages/CLDPilot0002/"
+          curl -fsS -m 60 -o live.html https://hd2lab.duckdns.org/pages/CLDPilot0002/
           if cmp -s live.html index.html; then echo "same as the mirror page"; else echo "differs from the mirror page (only a note)"; fi
