@@ -1,6 +1,6 @@
 # CLDPilot0002: HD2Cops
 
-향단이와 함께 초차원 Bar에 숨어든 프로그래밍 불량을 잡는 브라우저 사격 게임.
+향단이 또는 춘향이와 함께 초차원 Bar에 숨어든 프로그래밍 불량을 잡는 브라우저 사격 게임.
 
 실행: https://hyangdan2.github.io/CLDPilot0002/
 
@@ -11,11 +11,21 @@
 | 사격 | 손가락을 끌어 조준점을 적에 맞춘다 | 적을 클릭한다. 누르고 있으면 계속 쏜다 |
 | 숨기 | 손을 뗀다 | 버튼을 뗀다 |
 | 재장전 | 안 쏘면 자동. 손을 떼면 바로, 댄 채로 적을 안 겨누면 0.5초 뒤 시작하고 0.6초 걸린다 | 안 쏘면 자동. `R` 또는 탄창 버튼 |
-| 레이저 | 게이지가 차면 적을 겨눈 채 왼쪽 위 번개 버튼 | 게이지가 차면 `E` 또는 번개 버튼 |
+| 스킬 | 게이지가 차면 적을 겨눈 채 왼쪽 위 번개 버튼 | 게이지가 차면 `E` 또는 번개 버튼 |
 
 재장전 중에 쏘면 취소된다. 탄창이 비었으면 취소되지 않는다.
 
-PC 키: `R` 재장전, `E` 레이저, `Esc` 설정.
+PC 키: `R` 재장전, `E` 스킬, `Esc` 설정.
+
+## 캐릭터
+
+향단이의 안내가 끝나면 좌우로 밀어서 고른다. 마지막에 고른 캐릭터를 기억한다.
+
+| | 향단이 | 춘향이 |
+| --- | --- | --- |
+| 총 | 소총 24발, 빠른 연사 | 권총 8발, 느리지만 한 발이 강하다 |
+| 장갑 | 닫힌 약점에는 안 통한다 | 닫힌 장갑도 뚫는다 |
+| 스킬 | 레이저 | 스나이핑 (시간이 느려지고 확대한 뒤 한 발) |
 
 ## 단계와 회복
 
@@ -29,17 +39,23 @@ PC 키: `R` 재장전, `E` 레이저, `Esc` 설정.
 ## 폴더
 
 - `index.html`: 배포되는 게임. 그림과 엔진이 한 파일에 들어 있다. 직접 고치지 않는다.
-- `src/`: 화면과 규칙(`page.html`), 묶는 스크립트. 캐릭터와 원화는 캐릭터 스튜디오 PKPilot0023에 있어서 묶기는 그쪽 작업 폴더에서 한다.
+- `src/`: 화면과 규칙(`page.html`), 묶는 스크립트. 캐릭터와 원화는 캐릭터 스튜디오 PKPilot0023에 있다.
+  - `src/repack.py`: `page.html`, `her.js`, `pick.css`, `pick.html`을 `index.html`로 묶는다.
+  - `src/chunhyang.py <스튜디오 폴더>`: 춘향이 자세를 레이어로 묶어 `chunhyang.js`를 만든다. 첫 화면 뒤에 따로 불러온다.
+  - `src/serif.py`: 선택창 글꼴(나눔명조 Bold, SIL OFL)에서 쓰는 글자만 뽑는다. 선택창 글을 바꾸면 다시 돌린다.
 - `bgm.mp3`: 배경 음악. 구글 Lyria로 만든 곡에서 48마디(95 BPM, 121초)를 잘라 끊김 없이 반복한다. `src/loop.py`가 자른다
 - `sfx.mp3`: 효과음 32개를 한 파일에 담았다. `src/sfx.py`가 만든다
-- `tests/`: Playwright 검사. `python tests/test_game.py`, `test_talk.py`, `test_mouse.py`, `test_music.py`, `test_reload.py`, `test_voice.py`, `test_stage.py`
+- `tests/`: Playwright 검사. `python tests/test_game.py`, `test_talk.py`, `test_mouse.py`, `test_music.py`, `test_reload.py`, `test_voice.py`, `test_stage.py`, `test_pick.py [너비]`
 - 메모리를 아끼는 방법: 향단이 그림은 그 화면에 필요한 동작만 올리고 게임 중에는 내린다(판이 끝날 무렵 미리 올린다). 음악은 12초씩, 목소리는 한 대사씩 푼다. 그림의 긴 글자는 시작할 때 파일로 바꾸고 버린다.
-- `tests/mem.swift`: 아이폰과 같은 WebKit에서 장면별 메모리와 프레임을 잰다 (macOS). `swiftc -O tests/mem.swift -o /tmp/mem && /tmp/mem index.html`. 최대 700MB를 넘기지 않는다. `will-change`를 다시 넣으면 아이폰에서 페이지가 닫힌다.
+- `tests/mem.swift`: 아이폰과 같은 WebKit에서 장면별 메모리와 프레임을 잰다 (macOS). `swiftc -O tests/mem.swift -o /tmp/mem && /tmp/mem index.html`. 최대 700MB를 넘기지 않는다. `will-change`를 다시 넣으면 아이폰에서 페이지가 닫힌다. `WHO=c`는 춘향이로 잰다.
+- 메모리가 크게 늘었던 원인: 글자와 화살표의 CSS 애니메이션, 프레임마다 다시 쓰는 SVG, 안 보이는 캔버스에 그리기, 큰 채로 닫은 WebGL 캔버스.
 
 `main`에 올리면 GitHub Pages에 바로 공개된다. 올리기 전에 승인을 받는다.
 
 ## 남은 일
 
+- 결과 화면을 여러 번 열고 닫으면 메모리가 쌓였다가 한꺼번에 비워진다. WebGL 캔버스 하나를 계속 쓰게 바꾼다
+- 춘향이 난이도를 `tests/bots.py`에 넣기
 - 실제 휴대폰 확인과 소리 확인
 - 난이도를 실제 플레이 의견으로 다시 확인
 - PC 가로 화면의 옆 조준에서 총과 머리 분리
