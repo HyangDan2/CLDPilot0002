@@ -103,6 +103,4 @@ def crop(u,room=0):
 for d,ks in((D['img'],list(D['img'])),(D['gun'],[k for k in D['gun'] if isinstance(D['gun'][k],str)]),(D['p'],[k for k in D['p'] if isinstance(D['p'][k],str) and (k[0]=='l' or k[:4]=='eyes')])):
     for k in ks: d[k]=crop(d[k])
 D['p']['crack']=[crop(u) for u in D['p'].get('crack',[])]
-# the pictures become files in the browser's memory, and their long text is thrown away
-DATA="""const D=JSON.parse(document.getElementById('data').textContent);document.getElementById('data').remove();(function f(o){for(const k in o){const v=o[k];if(v&&typeof v==='object')f(v);else if(typeof v==='string'&&v.startsWith('data:image')){const c=v.indexOf(','),q=atob(v.slice(c+1)),a=new Uint8Array(q.length);for(let i=0;i<a.length;i++)a[i]=q.charCodeAt(i);o[k]=URL.createObjectURL(new Blob([a],{type:v.slice(5,v.indexOf(';'))}))}}})(D)"""
-o=open('game_page.html').read().replace('/*DATA*/',DATA).replace('<!--DATA-->','<script id="data" type="application/json">'+json.dumps(D).replace('</','<\\/')+'</script>').replace('/*GIRL*/',GG['js'].replace('</script','<\\/script')); open('game.html','w').write(o); print('game.html',round(len(o)/1e6,2),'MB, defects drawn:',list(D['foe']),'broken counter:','broken' in D['p'])
+json.dump(D,open('data.json','w')); print('data.json', round(len(json.dumps(D))/1e6,2), 'MB, defects drawn:', list(D['foe']), 'broken counter:', 'broken' in D['p'], '- now run repack.py data.json girl.json in the game folder')

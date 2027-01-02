@@ -7,33 +7,41 @@ import { IdleScene } from '../../engine/renderer';
 export type Show = 'idle' | 'greet' | 'fall';
 type Kind = 'greet' | 'fall';
 type View = [number, number, number, number];
-const SIT = 1.0, BACK = 1.97, REST = 1.1;   // seated: she wipes a tear, rests, wipes again
+/** Seated: she wipes a tear, rests, wipes again. Seconds of the fall. */
+type Loop = { sit: number; back: number; rest: number };
 
-async function load(id: string, files: Record<string, string>, kind: Kind) {
+async function load(id: string, files: Record<string, string>, kind: Kind, loop: Loop) {
   const resolve = (p: string) => files[p], at = (d: string) => (p: string) => files[d + p];
   const manifest = validateManifest(await (await fetch(files['idle/manifest.json'])).json());
-  const [artwork, action, move] = await Promise.all([buildArtwork(manifest, at('idle/')), loadAction(manifest.motion!, at('idle/'), manifest),
-    loadAction(kind + '/motion.json', resolve, manifest)] as const);
+  const own = files[kind + '/motion.json'];   // without a greeting of her own she stands there and breathes
+  const [artwork, action, ...moves] = await Promise.all([buildArtwork(manifest, at('idle/')), loadAction(manifest.motion!, at('idle/'), manifest),
+    ...(own ? [loadAction(kind + '/motion.json', resolve, manifest)] : [])] as const);
   return () => {
     const canvas = document.getElementById(id) as HTMLCanvasElement;
-    const scene = IdleScene.create(canvas, artwork, { action, moves: [move] });
+    const scene = IdleScene.create(canvas, artwork, { action, moves });
     // The graphics card has them now.
-    for (const { images } of [artwork, action, move]) for (const image of images.values()) image.removeAttribute('src');
+    for (const { images } of [artwork, action, ...moves]) for (const image of images.values()) image.removeAttribute('src');
     scene.breath = scene.hair = 1; scene.actionTime = 0;
     const blink = createBlink(scene, artwork.manifest.rig.blink);
     let now: Show | null = null, rest = 0, last = 0, on = false;
     scene.onFrame = t => { blink.update(t); const dt = t - last; last = t;
       if (now !== 'fall' || !scene.move) return;
-      if (scene.move.time >= BACK) { scene.move.time = SIT; rest = REST; }
-      else if (rest > 0) { rest -= dt; scene.move.time = SIT; } };
+      if (scene.move.time >= loop.back) { scene.move.time = loop.sit; rest = loop.rest; }
+      else if (rest > 0) { rest -= dt; scene.move.time = loop.sit; } };
     return { scene, get now() { return now; },
-      show(what: Show, view: View) { now = what; rest = 0; scene.move = null; scene.actionTime = 0; scene.view = view; canvas.hidden = false; scene.resize(); if (what !== 'idle') scene.play(what); scene.draw(); if (!on) scene.start(); on = true; },
+      show(what: Show, view: View) { now = what; rest = 0; scene.move = null; scene.actionTime = 0; scene.view = view; canvas.hidden = false; scene.resize(); if (what !== 'idle' && own) scene.play(what); scene.draw(); if (!on) scene.start(); on = true; },
       place(view: View) { scene.view = view; if (now) scene.resize(); },
-      end() { scene.dispose(); const fresh = canvas.cloneNode() as HTMLCanvasElement; fresh.width = fresh.height = 1; fresh.hidden = true; canvas.width = canvas.height = 1; canvas.replaceWith(fresh); } };
+      // The screen buffers go first. A canvas closed at full size keeps 70 MB until the browser cleans up, and every new
+      // screen adds as much. So it is shown at one pixel for a few frames, until nothing of the large picture is in use.
+      end() {
+        scene.stop(); const fresh = canvas.cloneNode() as HTMLCanvasElement, gl = canvas.getContext('webgl2'); fresh.width = fresh.height = 1; fresh.hidden = true;
+        canvas.removeAttribute('id'); canvas.style.cssText = 'position:absolute;left:0;top:0;width:1px;height:1px;animation:none;pointer-events:none'; canvas.width = canvas.height = 1; canvas.before(fresh);
+        let left = 4; const shrink = () => { gl?.clear(0x4000); if (left--) requestAnimationFrame(shrink); else { scene.dispose(); canvas.remove(); } }; shrink();
+      } };
   };
 }
 
-export function openGirl(id: string, files: Record<string, string>) {
+export function openGirl(id: string, files: Record<string, string>, loop: Loop = { sit: 1.0, back: 1.97, rest: 1.1 }) {
   let real: ReturnType<Awaited<ReturnType<typeof load>>> | null = null, kind: Kind | null = null, turn = 0;
   let job: Promise<boolean> | null = null, want: { what: Show; view: View } | null = null;
   const drop = () => { turn++; real?.end(); real = job = kind = null; };
@@ -41,7 +49,7 @@ export function openGirl(id: string, files: Record<string, string>) {
   const prepare = (next: Kind): Promise<boolean> => {
     if (job && kind === next) return job;
     drop(); kind = next; const mine = turn;
-    const mount = async () => { const make = await load(id, files, next); if (mine !== turn) return false; real = make(); return true; };
+    const mount = async () => { const make = await load(id, files, next, loop); if (mine !== turn) return false; real = make(); return true; };
     return job = mount().catch(error => { if (mine === turn) drop(); throw error; });
   };
   return { prepare, get scene() { return real?.scene; }, get now() { return real?.now ?? null; }, get kind() { return kind; },
